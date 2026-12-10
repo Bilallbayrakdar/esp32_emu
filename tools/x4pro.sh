@@ -83,6 +83,8 @@ build_flags =
   -DPNG_MAX_BUFFERED_PIXELS=16416
   -DDISABLE_FS_H_WARNING=1
   -DDESTRUCTOR_CLOSES_FILE=1
+  -DFREEINK_FONT_ENABLE_AUTOHINT=1
+  -DFREEINK_FONT_ENABLE_CFF=1
   -Isrc
   -Ifreeink-sdk/libs/network/BleKeyboardHost/include
 lib_ignore = hal, PNGdec, JPEGDEC, WebSockets, SecureNet
