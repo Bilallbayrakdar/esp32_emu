@@ -64,6 +64,9 @@
 #undef FREEINK_DEVICE_METALIO_EINK4_PLUS
 #undef FREEINK_DEVICE_EEGO_A4
 #undef FREEINK_DEVICE_PICCO
+#undef FREEINK_DEVICE_WS397
+
+#define FREEINK_DEVICE_WS397 0
 
 #if defined(SIMULATOR_DEVICE_PICCO)
 #define FREEINK_DEVICE_PICCO 1
@@ -191,6 +194,8 @@
 
 namespace BoardConfig {
 
+inline constexpr int8_t PIN_UNASSIGNED = -1;
+
 enum class Board {
   XteinkX4,
   XteinkX3,
@@ -260,6 +265,8 @@ struct BoardProfile {
     int8_t up;
     int8_t down;
     int8_t toggleSwitch = -1;
+    int8_t back = PIN_UNASSIGNED;
+    int8_t power = PIN_UNASSIGNED;
   } input;
   ViewableInsets viewableInsets = {};
   uint16_t displayWidth = 800;
@@ -458,6 +465,10 @@ inline bool hasTouch() {
          isEegoA4() || isPicco();
 }
 inline bool hasHomeKey() { return isX4Pro() || isMetalioEInk4() || isEegoA4() || isMetalioEInk4Plus(); }
+inline bool hasHorizontalKeys() {
+  return ACTIVE.board == Board::XteinkX4 || ACTIVE.board == Board::XteinkX3 ||
+         ACTIVE.board == Board::XteinkX3Uc8279 || isX4Classic() || isOnePage();
+}
 inline bool hasPwmFrontlight() { return isX4Pro() || isPaperMono() || isMetalioEInk4Plus(); }
 inline bool hasI2cFrontlight() { return isEegoA4() || isPicco(); }
 

@@ -10,6 +10,50 @@
 
 #include <cstdint>
 
+#if defined(__APPLE__) && defined(_LIBCPP_VERSION)
+#include <cctype>
+#include <cerrno>
+#include <charconv>
+#include <cstdlib>
+#include <string>
+#include <xlocale.h>
+
+_LIBCPP_BEGIN_NAMESPACE_STD
+template <class _Fp>
+__from_chars_result<_Fp> __from_chars_floating_point(_LIBCPP_NOESCAPE const char* first,
+                                                     _LIBCPP_NOESCAPE const char* last, chars_format fmt) {
+  if (first >= last || std::isspace(static_cast<unsigned char>(*first)) || *first == '+') {
+    return {_Fp(0), 0, errc::invalid_argument};
+  }
+  const size_t len = static_cast<size_t>(last - first);
+  char stackBuf[128];
+  std::string heapBuf;
+  char* buf = stackBuf;
+  if (len >= sizeof(stackBuf)) {
+    heapBuf.assign(first, len);
+    buf = heapBuf.data();
+  } else {
+    memcpy(stackBuf, first, len);
+    stackBuf[len] = '\0';
+  }
+  if (fmt != chars_format::hex && len >= 2 && buf[0] == '0' && (buf[1] == 'x' || buf[1] == 'X')) {
+    return {_Fp(0), 1, errc{}};
+  }
+  errno = 0;
+  char* end = nullptr;
+  const _Fp val = sizeof(_Fp) == sizeof(float) ? static_cast<_Fp>(strtof_l(buf, &end, nullptr))
+                                               : static_cast<_Fp>(strtod_l(buf, &end, nullptr));
+  if (end == buf) return {_Fp(0), 0, errc::invalid_argument};
+  return {val, static_cast<ptrdiff_t>(end - buf), errno == ERANGE ? errc::result_out_of_range : errc{}};
+}
+
+template __from_chars_result<float> __from_chars_floating_point<float>(_LIBCPP_NOESCAPE const char*,
+                                                                       _LIBCPP_NOESCAPE const char*, chars_format);
+template __from_chars_result<double> __from_chars_floating_point<double>(_LIBCPP_NOESCAPE const char*,
+                                                                         _LIBCPP_NOESCAPE const char*, chars_format);
+_LIBCPP_END_NAMESPACE_STD
+#endif
+
 namespace freeink::content {
 
 // Protected-book key operations are unavailable in the host crypto backend.

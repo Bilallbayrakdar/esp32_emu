@@ -428,6 +428,8 @@ void HalDisplay::begin() {
                             SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI |
                                 (windowBorderless() ? SDL_WINDOW_BORDERLESS : 0));
   sdl_renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+  if (!sdl_renderer)
+    sdl_renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
 
   // Keep all rendering logic in logical (winW×winH) coordinates; SDL maps to
   // drawable pixels.
