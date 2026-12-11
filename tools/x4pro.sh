@@ -134,7 +134,13 @@ EOF
 do_build() {
   [[ -f "$FW_DIR/platformio.local.ini" ]] || do_setup
   [[ -d "$FW_DIR/.cache" ]] && find "$FW_DIR/.cache" -type f -size 0 -delete
-  (cd "$FW_DIR" && pio run -e "$PIO_ENV")
+  local pio_cmd=(pio)
+  if [[ -x "$HOME/.platformio/penv/bin/pio" ]]; then
+    pio_cmd=("$HOME/.platformio/penv/bin/pio")
+  elif command -v uvx >/dev/null 2>&1; then
+    pio_cmd=(uvx --python 3.12 --from platformio pio)
+  fi
+  (cd "$FW_DIR" && "${pio_cmd[@]}" run -e "$PIO_ENV")
 }
 
 do_run() {

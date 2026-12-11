@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "HalDisplay.h"
+#include "SimBridge.h"
 #include "SimLog.h"
 #include "SimulatorLifecycle.h"
 
@@ -831,6 +832,40 @@ void HalGPIO::update() {
     }
   }
   processSyntheticEvents();
+  sim_bridge::pollCommands([](const std::string &cmd) {
+    float nx = 0.0f, ny = 0.0f;
+    int btn = -1;
+    if (std::sscanf(cmd.c_str(), "TD %f %f", &nx, &ny) == 2) {
+      lastInputMs = SDL_GetTicks();
+      beginTouch(nx, ny);
+    } else if (std::sscanf(cmd.c_str(), "TM %f %f", &nx, &ny) == 2) {
+      moveTouch(nx, ny);
+    } else if (std::sscanf(cmd.c_str(), "TU %f %f", &nx, &ny) == 2) {
+      endTouch(nx, ny);
+    } else if (cmd == "HD") {
+      lastInputMs = SDL_GetTicks();
+      beginHomeKey();
+    } else if (cmd == "HU") {
+      endHomeKey();
+    } else if (std::sscanf(cmd.c_str(), "KD %d", &btn) == 1 && btn >= 0 && btn < NUM_BUTTONS && buttonAvailable(btn)) {
+      lastInputMs = SDL_GetTicks();
+      if (!coverButtonDown[btn]) {
+        pressedThisFrame[btn] = true;
+        buttonPressTime[btn] = SDL_GetTicks();
+      }
+      syntheticButtonDown[btn] = true;
+    } else if (std::sscanf(cmd.c_str(), "KU %d", &btn) == 1 && btn >= 0 && btn < NUM_BUTTONS && buttonAvailable(btn)) {
+      if (!coverButtonDown[btn]) releasedThisFrame[btn] = true;
+      syntheticButtonDown[btn] = false;
+    } else if (std::sscanf(cmd.c_str(), "CD %d", &btn) == 1 && btn >= 0 && btn < NUM_BUTTONS) {
+      lastInputMs = SDL_GetTicks();
+      beginCoverButton(btn);
+    } else if (std::sscanf(cmd.c_str(), "CU %d", &btn) == 1 && btn >= 0 && btn < NUM_BUTTONS) {
+      endCoverButton(btn);
+    } else if (cmd == "QUIT") {
+      quitRequested.store(true);
+    }
+  });
   updateTouchHold();
   updateHomeKeyHold();
 }

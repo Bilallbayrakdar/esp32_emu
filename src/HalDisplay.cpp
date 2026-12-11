@@ -1,4 +1,5 @@
 #include "HalDisplay.h"
+#include "SimBridge.h"
 #include "SimScreenText.h"
 
 #include <BoardConfig.h>
@@ -545,6 +546,8 @@ void HalDisplay::presentIfNeeded() {
     const std::lock_guard<std::mutex> lock(pixelBufMutex);
     SDL_UpdateTexture(texture, nullptr, pixelBuf,
                       DISPLAY_WIDTH * sizeof(uint32_t));
+    sim_bridge::pushFrame(pixelBuf, DISPLAY_WIDTH, DISPLAY_HEIGHT,
+                          static_cast<int>(orientation));
   }
   SDL_RenderClear(sdl_renderer);
 
